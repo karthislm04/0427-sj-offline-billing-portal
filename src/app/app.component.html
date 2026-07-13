@@ -1,0 +1,43 @@
+<nav class="app-topbar sticky-top">
+  <div class="container-fluid d-flex flex-column flex-lg-row align-items-start align-items-lg-center justify-content-between gap-3">
+    <a class="brand-panel d-flex align-items-center gap-3 text-white text-decoration-none">
+      <span class="brand-mark"><i class="bi bi-shield-check"></i></span>
+      <span class="d-flex flex-column">
+        <span class="brand-title">S J SUPER BAG'S</span>
+        <small class="brand-subtitle">Offline Billing Portal</small>
+      </span>
+    </a>
+    <div class="nav-actions d-flex flex-wrap gap-2 align-items-center">
+      <a class="nav-link px-3 py-2" routerLink="/stock" routerLinkActive="active">Stock</a>
+      <a class="nav-link px-3 py-2" routerLink="/customers" routerLinkActive="active">Customers</a>
+      <a class="nav-link px-3 py-2" routerLink="/suppliers" routerLinkActive="active">Suppliers</a>
+      <a class="nav-link px-3 py-2" routerLink="/quotations" routerLinkActive="active">Quotations</a>
+      <a class="nav-link px-3 py-2" routerLink="/invoices" routerLinkActive="active">Invoices</a>
+      <a class="nav-link px-3 py-2" routerLink="/summary" routerLinkActive="active">Summary</a>
+      <button type="button" class="btn btn-sm btn-light text-dark" title="Refresh all data" (click)="refreshEverything()"><i class="bi bi-arrow-clockwise"></i></button>
+      <button type="button" class="btn btn-sm btn-light text-dark" title="Zoom out" (click)="zoomOut()"><i class="bi bi-zoom-out"></i></button>
+      <button type="button" class="btn btn-sm btn-light text-dark" title="Zoom in" (click)="zoomIn()"><i class="bi bi-zoom-in"></i></button>
+      <button type="button" class="btn btn-sm btn-light text-dark" title="Logout" (click)="logoutFromApp()">Logout</button>
+    </div>
+  </div>
+</nav>
+
+<app-confirmation
+  [open]="confirmationOpen"
+  [title]="confirmationTitle"
+  [message]="confirmationMessage"
+  [confirmText]="confirmationConfirmText"
+  [cancelText]="confirmationCancelText"
+  [type]="confirmationType"
+  (confirmed)="confirmation.close($event)">
+</app-confirmation>
+
+<div class="page-shell">
+  <div class="content-frame" [ngStyle]="pageZoomStyles">
+    <router-outlet></router-outlet>
+  </div>
+</div>
+
+<footer class="app-footer">
+  <span>App Developed by Rithvik Info Tech</span>
+</footer>

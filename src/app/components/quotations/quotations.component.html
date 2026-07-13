@@ -1,0 +1,145 @@
+<div class="card-container mb-4">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-start gap-3 mb-4">
+    <div>
+      <h4 class="fw-bold text-primary mb-2"><i class="bi bi-file-earmark-spreadsheet"></i> Quotation Generator</h4>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-lg-6">
+      <div class="p-3 rounded border bg-white h-100">
+        <div class="fw-bold text-primary mb-2">Bill To Address</div>
+        <div class="fw-semibold mb-1">{{quoteCustomer?.name || ''}}</div>
+        <div class="small text-muted mb-1">{{quoteCustomer?.address || ''}}</div>
+        <div class="small text-muted mb-1" *ngIf="quoteCustomer?.phone">Phone: {{quoteCustomer.phone}}</div>
+        <div class="small text-muted" *ngIf="quoteCustomer?.pan">PAN: {{quoteCustomer.pan}}</div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="p-3 rounded border bg-white h-100">
+        <div class="fw-bold text-primary mb-2">Ship To Address</div>
+        <div class="small text-muted mb-1">{{shipToType === 'same' ? (quoteCustomer?.address || '') : shipToCustomAddress}}</div>
+        <div class="small text-muted mb-1">{{shipToType === 'same' ? (quoteCustomer?.phone ? 'Phone: ' + quoteCustomer.phone : '') : (shipToCustomPhone ? 'Phone: ' + shipToCustomPhone : '')}}</div>
+        <div class="small text-muted">{{shipToType === 'same' ? (quoteCustomer?.pan ? 'PAN: ' + quoteCustomer.pan : '') : (shipToCustomPan ? 'PAN: ' + shipToCustomPan : '')}}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4 align-items-center bg-light p-3 rounded border mx-0">
+    <div class="col-md-4">
+      <label class="form-label small fw-bold text-secondary">Customer (Optional)</label>
+      <select class="form-select" [(ngModel)]="quoteCustomer">
+        <option [ngValue]="null">No customer selected</option>
+        <option *ngFor="let c of customers" [ngValue]="c">{{c.name}}</option>
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label small fw-bold text-secondary">Ship To Address</label>
+      <select class="form-select" [(ngModel)]="shipToType">
+        <option value="same">Same as billing</option>
+        <option value="custom">Custom address</option>
+      </select>
+    </div>
+    <div class="col-md-4 text-md-end text-start pt-md-4">
+      <button class="btn btn-outline-danger btn-sm me-2" (click)="clearAllEntries()"><i class="bi bi-x-octagon"></i> Clear Entries</button>
+      <button class="btn btn-success btn-sm" (click)="appendQuoteRow()"><i class="bi bi-plus-circle"></i> Add Items</button>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4" *ngIf="shipToType === 'custom'">
+    <div class="col-md-4">
+      <input type="text" class="form-control form-control-sm" [(ngModel)]="shipToCustomAddress" placeholder="Shipping address">
+    </div>
+    <div class="col-md-4">
+      <input type="text" class="form-control form-control-sm" [(ngModel)]="shipToCustomPhone" placeholder="Shipping phone">
+    </div>
+    <div class="col-md-4">
+      <input type="text" class="form-control form-control-sm" [(ngModel)]="shipToCustomPan" placeholder="Shipping PAN">
+    </div>
+  </div>
+
+  <div class="table-responsive border rounded mb-4">
+    <table class="table table-hover align-middle text-center mb-0" style="min-width: 920px;">
+      <thead class="text-white text-uppercase small" style="background-color: rgb(226, 111, 29)">
+        <tr>
+          <th style="width: 70px;">S.No</th>
+          <th style="min-width: 150px;" class="text-start">Particulars</th>
+          <th style="width: 110px;">HSN</th>
+          <th style="width: 110px;">Size</th>
+          <th style="width: 110px;">Colour</th>
+          <th style="width: 110px;">Qty</th>
+          <th style="width: 110px;">Unit</th>
+          <th style="width: 130px;" class="text-end">Rate</th>
+          <th style="width: 150px;">GST</th>
+          <th style="width: 140px;" class="text-end">Amount</th>
+          <th style="width: 70px;"></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let row of quoteItems; let i = index; trackBy: trackByQuoteItem">
+          <td class="fw-bold text-secondary">{{i + 1}}</td>
+          <td><input type="text" class="form-control form-control-sm" [name]="'particulars-' + row.id" [(ngModel)]="row.particulars" placeholder="Material"></td>
+          <td><input type="text" class="form-control form-control-sm text-center" [name]="'hsn-' + row.id" [(ngModel)]="row.hsn_code" (input)="recalculateLine(i)" placeholder="HSN"></td>
+          <td><input type="text" class="form-control form-control-sm text-center" [name]="'size-' + row.id" [(ngModel)]="row.size" placeholder="size"></td>
+          <td><input type="text" class="form-control form-control-sm text-center" [name]="'colour-' + row.id" [(ngModel)]="row.colour" placeholder="colour"></td>
+          <td><input type="number" class="form-control form-control-sm text-center" [name]="'quantity-' + row.id" [(ngModel)]="row.quantity" (input)="recalculateLine(i)" placeholder="0"></td>
+          <td><input type="text" class="form-control form-control-sm text-center bg-white" [name]="'unit-' + row.id" value="bags" readonly disabled></td>
+          <td><input type="number" class="form-control form-control-sm text-end" [name]="'price-' + row.id" [(ngModel)]="row.price_unit" (input)="recalculateLine(i)" placeholder="0.00"></td>
+          <td>
+            <div class="d-flex flex-column align-items-center gap-1 py-1">
+              <input type="number" class="form-control form-control-sm text-center" style="width: 70px;" [name]="'gst-' + row.id" [(ngModel)]="row.gst_percent" (input)="recalculateLine(i)" placeholder="18">
+              <div class="small text-muted fw-semibold">₹{{row.gst_amount | number:'1.2-2'}}</div>
+            </div>
+          </td>
+          <td class="text-end fw-bold text-dark">{{row.amount | number:'1.2-2'}}</td>
+          <td>
+            <button type="button" class="btn btn-sm btn-link text-danger p-0" (click)="removeQuoteRow(i)"><i class="bi bi-trash fs-5"></i></button>
+          </td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr class="table-summary-row bg-light fw-bold">
+          <td colspan="6" class="text-end text-muted small">Total Ordered Qty:</td>
+          <td class="text-primary text-center">{{totals.qty}}</td>
+          <td class="text-center text-muted small">Bags</td>
+          <td class="text-end text-muted small">Subtotal:</td>
+          <td class="text-end text-primary">{{totals.amount | number:'1.2-2'}}</td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <div class="row justify-content-end g-3">
+    <div class="col-md-5 col-lg-4">
+      <div *ngIf="quoteErrorMessage" class="alert alert-danger py-2 mb-3 border-0 shadow-sm rounded-3 fw-semibold" role="alert">
+        {{ quoteErrorMessage }}
+      </div>
+      <div class="totals-summary-card bg-light mb-3">
+        <div class="totals-summary-row small text-muted">
+          <span>Subtotal:</span>
+          <strong class="summary-value-box text-end">₹{{totals.amount | number:'1.2-2'}}</strong>
+        </div>
+        <div class="totals-summary-row small text-muted">
+          <span>GST Amount:</span>
+          <strong class="summary-value-box text-end">₹{{totals.taxAmount | number:'1.2-2'}}</strong>
+        </div>
+        <div class="totals-summary-row small text-muted">
+          <span>Round Off:</span>
+          <strong class="summary-value-box text-end">₹0.00</strong>
+        </div>
+        <div class="totals-summary-divider"></div>
+        <div class="totals-summary-grand align-items-center">
+          <span class="fw-bold text-dark">Grand Total Valuation:</span>
+          <span class="grand-total-box text-primary fw-bold">{{totals.finalValuation | number:'1.2-2'}}</span>
+        </div>
+      </div>
+      
+      <div class="text-end">
+        <button class="btn btn-primary w-100 py-2 fw-semibold" [disabled]="!hasQuoteParticulars" (click)="generateQuotationPdf()">
+          <i class="bi bi-file-earmark-pdf-fill"></i> Generate Quotation PDF
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

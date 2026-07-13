@@ -1,0 +1,104 @@
+<div class="summary-shell">
+  <div class="summary-header">
+    <div>
+      <div class="eyebrow">Summary</div>
+      <h2>Profit and Transaction Overview</h2>
+      <p class="text-muted">View total sales, receivables, payable amounts, and customer/supplier performance by date range.</p>
+    </div>
+
+    <div class="date-filter-card">
+      <div class="date-field">
+        <label class="form-label small text-secondary">Start Date</label>
+        <input type="date" class="form-control" [(ngModel)]="range.start" />
+      </div>
+      <div class="date-field">
+        <label class="form-label small text-secondary">End Date</label>
+        <input type="date" class="form-control" [(ngModel)]="range.end" />
+      </div>
+      <button class="btn btn-primary btn-sm" (click)="fetchSummary()" [disabled]="loading">Apply</button>
+    </div>
+  </div>
+
+  <div class="summary-grid">
+    <div class="summary-card summary-card-sales card-shadow">
+      <div class="summary-card-title">Total Sales</div>
+      <div class="summary-card-value">{{ formatCurrency(summary.totalSales) }}</div>
+      <div class="summary-card-meta">Invoice bills in range: {{ summary.saleCount }}</div>
+    </div>
+
+    <div class="summary-card summary-card-receivable card-shadow">
+      <div class="summary-card-title">To Receive</div>
+      <div class="summary-card-value">{{ formatCurrency(summary.totalReceivable) }}</div>
+      <div class="summary-card-meta">Customer receivable balance in range</div>
+    </div>
+
+    <div class="summary-card summary-card-purchases card-shadow">
+      <div class="summary-card-title">Total Purchases</div>
+      <div class="summary-card-value">{{ formatCurrency(summary.totalPurchase) }}</div>
+      <div class="summary-card-meta">Supplier credit entries total in range</div>
+    </div>
+
+    <div class="summary-card summary-card-payable card-shadow">
+      <div class="summary-card-title">To Pay</div>
+      <div class="summary-card-value">{{ formatCurrency(summary.totalPayable) }}</div>
+      <div class="summary-card-meta">Supplier payable balance in range</div>
+    </div>
+  </div>
+
+  <div *ngIf="errorMessage" class="alert alert-danger py-2">{{ errorMessage }}</div>
+
+  <div class="summary-section">
+    <div class="section-title">Customer Transaction Summary</div>
+    <div class="summary-table-wrap">
+      <table class="summary-table">
+        <thead>
+          <tr>
+            <th>Customer</th>
+            <th class="text-end">Debit</th>
+            <th class="text-end">Credit</th>
+            <th class="text-end">Balance</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let customer of topCustomers">
+            <td>{{ customer.name }}</td>
+            <td class="text-end">{{ formatCurrency(customer.debit || 0) }}</td>
+            <td class="text-end">{{ formatCurrency(customer.credit || 0) }}</td>
+            <td class="text-end">{{ formatCurrency(customer.balance || 0) }}</td>
+          </tr>
+          <tr *ngIf="topCustomers.length === 0">
+            <td colspan="4" class="text-center text-muted py-4">No customer transactions found for this period.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="summary-section">
+    <div class="section-title">Supplier Transaction Summary</div>
+    <div class="summary-table-wrap">
+      <table class="summary-table">
+        <thead>
+          <tr>
+            <th>Supplier</th>
+            <th class="text-end">Debit</th>
+            <th class="text-end">Credit</th>
+            <th class="text-end">Balance</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let supplier of topSuppliers">
+            <td>{{ supplier.name }}</td>
+            <td class="text-end">{{ formatCurrency(supplier.debit || 0) }}</td>
+            <td class="text-end">{{ formatCurrency(supplier.credit || 0) }}</td>
+            <td class="text-end">{{ formatCurrency(supplier.balance || 0) }}</td>
+          </tr>
+          <tr *ngIf="topSuppliers.length === 0">
+            <td colspan="4" class="text-center text-muted py-4">No supplier transactions found for this period.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>

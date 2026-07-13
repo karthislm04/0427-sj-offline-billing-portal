@@ -1,0 +1,82 @@
+:host {
+  display: block;
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table-custom {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  table-layout: fixed;
+}
+
+.table-custom input,
+.table-custom select,
+.table-custom textarea {
+  pointer-events: auto;
+  position: relative;
+  z-index: 1;
+}
+
+.table-custom th {
+  background: white;
+  color: black;;
+}
+
+.table-custom th,
+.table-custom td {
+  border-bottom: 1px solid #e2e8f0;
+  padding: 14px 16px;
+  vertical-align: middle;
+}
+
+.table-col-sno {
+  width: 10%;
+}
+
+.table-col-size {
+  width: 20%;
+}
+
+.table-col-colour {
+  width: 20%;
+}
+
+.table-col-qty,
+.table-col-rate,
+.table-col-gst {
+  width: 20%;
+}
+
+.table-col-action {
+  width: 20%;
+}
+
+.table-custom tbody tr:hover {
+  background: #d8dfe6;
+}
+
+.table-custom td {
+    padding: 6px 8px;
+    vertical-align: middle;
+}
+
+.btn-highlight {
+  background: linear-gradient(90deg, #1e40af 0%, #2563eb 100%);
+  color: white;
+  border: 0;
+  border-radius: 12px;
+  box-shadow: 0 14px 34px rgba(58, 107, 214, 0.18);
+  padding: 0.75rem 1.3rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.40rem;
+}
+
+.btn-highlight:hover {
+  filter: brightness(1.05);
+}

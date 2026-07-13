@@ -1,0 +1,99 @@
+<div class="card-container">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold text-primary m-0"><i class="bi bi-box-seam"></i> Stock Management </h4>
+    <button class="btn btn-sm btn-success" (click)="addNewRow()"><i class="bi bi-plus-circle"></i> Add Entry</button>
+  </div>
+
+  <!-- Dynamic Processing Grid -->
+  <table class="table table-hover align-middle bg-white mb-4 text-center">
+    <thead>
+      <tr>
+        <th>Size</th>
+        <th>Colour</th>
+        <th>Quantity Value</th>
+        <th>Rate (₹)</th>
+        <th>GST %</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let item of entryRows; let i = index; trackBy: trackByEntryRow">
+        <td><input type="text" class="form-control form-control-sm" [name]="'size-' + item.id" [(ngModel)]="item.size" placeholder="e.g., 24x30"></td>
+        <td><input type="text" class="form-control form-control-sm" [name]="'colour-' + item.id" [(ngModel)]="item.colour" placeholder="e.g., Blue"></td>
+        <td><input type="number" class="form-control form-control-sm" [name]="'quantity-' + item.id" [(ngModel)]="item.quantity" placeholder="0"></td>
+        <td><input type="number" class="form-control form-control-sm" [name]="'rate-' + item.id" [(ngModel)]="item.rate" placeholder="0.00"></td>
+        <td>
+          <select class="form-select form-select-sm" [name]="'gstType-' + item.id" [(ngModel)]="item.gstType" (change)="onGstTypeChange(i)">
+            <option value="18">18%</option>
+            <option value="12">12%</option>
+            <option value="10">10%</option>
+            <option value="manual">Manual Entry</option>
+          </select>
+          <input *ngIf="item.gstType === 'manual'" type="number" class="form-control form-control-sm mt-1" [name]="'manualGst-' + item.id" [(ngModel)]="item.manualGst" placeholder="Enter %">
+        </td>
+        <td>
+          <button class="btn btn-sm btn-link text-danger" *ngIf="entryRows.length > 1" (click)="removeEntryRow(i)"><i class="bi bi-trash"></i></button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="text-end">
+    <button class="btn btn-highlight" (click)="submitBulkStock()"> Submit Entry </button>
+  </div>
+</div>
+
+<div class="card-container">
+  <div class="d-flex flex-column flex-md-row align-items-center justify-content-between mb-3 gap-2">
+    <h5 class="fw-bold mb-0 text-secondary"><i class="bi bi-list-task"></i> Available Stock Details </h5>
+  </div>
+  <div class="table-responsive">
+    <table class="table-custom table table-hover align-middle bg-white mb-0">
+      <thead>
+        <tr>
+          <th class="text-center table-col-sno">S.No</th>
+          <th class="text-center table-col-size">Size</th>
+          <th class="text-center table-col-colour">Colour</th>
+          <th class="text-center table-col-qty">Quantity</th>
+          <th class="text-center table-col-rate">Rate</th>
+          <th class="text-center table-col-gst">GST %</th>
+          <th class="text-center table-col-action">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let s of liveStock; let i = index; trackBy: trackByStockItem">
+        <td class="fw-bold text-center align-middle">{{i + 1}}</td>
+        <td class="text-center align-middle">
+          <input *ngIf="editSno === s.sno" type="text" class="form-control form-control-sm" [(ngModel)]="editData.size">
+          <span *ngIf="editSno !== s.sno" class="d-block w-100 text-center">{{s.size}}</span>
+        </td>
+        <td class="text-center align-middle">
+          <input *ngIf="editSno === s.sno" type="text" class="form-control form-control-sm" [(ngModel)]="editData.colour">
+          <span *ngIf="editSno !== s.sno" class="d-block w-100 text-center">{{s.colour}}</span>
+        </td>
+        <td class="text-center align-middle">
+          <input *ngIf="editSno === s.sno" type="number" class="form-control form-control-sm" [(ngModel)]="editData.quantity">
+          <span *ngIf="editSno !== s.sno" class="d-block w-100 text-center">{{s.quantity}}</span>
+        </td>
+        <td class="text-center align-middle">
+          <input *ngIf="editSno === s.sno" type="number" class="form-control form-control-sm" [(ngModel)]="editData.rate">
+          <span *ngIf="editSno !== s.sno" class="d-block w-100 text-center">₹{{s.rate | number:'1.2-2'}}</span>
+        </td>
+        <td class="text-center align-middle">
+          <input *ngIf="editSno === s.sno" type="text" class="form-control form-control-sm" [(ngModel)]="editData.gst">
+          <span *ngIf="editSno !== s.sno" class="d-block w-100 text-center">{{s.gst}}%</span>
+        </td>
+        <td class="text-center align-middle">
+          <div *ngIf="editSno !== s.sno">
+            <button class="btn btn-sm btn-outline-primary me-2" (click)="startInlineEdit(s)"><i class="bi bi-pencil-square"></i> Edit</button>
+            <button class="btn btn-sm btn-outline-danger" (click)="deleteStock(s.sno)"><i class="bi bi-trash"></i></button>
+          </div>
+          <div *ngIf="editSno === s.sno">
+            <button class="btn btn-sm btn-success me-2" (click)="saveInlineEdit()"><i class="bi bi-check-lg"></i> Save</button>
+            <button class="btn btn-sm btn-secondary" (click)="cancelInlineEdit()">Cancel</button>
+          </div>
+        </td>
+      </tr>
+    </tbody>
+    </table>
+  </div>
+</div>

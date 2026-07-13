@@ -1,0 +1,128 @@
+<div *ngIf="!selectedCustomer">
+  <div class="card-container">
+    <h4 class="fw-bold text-primary mb-4"><i class="bi bi-people-fill"></i> Customer Management </h4>
+    <form (ngSubmit)="saveCustomer()" class="row g-3">
+      <div class="col-md-3"><input type="text" class="form-control" [(ngModel)]="form.name" name="name" placeholder="Client Enterprise Name" required></div>
+      <div class="col-md-3"><input type="text" class="form-control" [(ngModel)]="form.address" name="address" placeholder="Postal Address"></div>
+      <div class="col-md-2"><input type="text" class="form-control" [(ngModel)]="form.gstin" name="gstin" placeholder="GSTIN Entry"></div>
+      <div class="col-md-2"><input type="text" class="form-control" [(ngModel)]="form.pan" name="pan" placeholder="PAN Record"></div>
+      <div class="col-md-2"><input type="text" class="form-control" [(ngModel)]="form.phone" name="phone" placeholder="Contact Mobile"></div>
+      <div class="col-12 text-end">
+        <button class="btn btn-success btn-sm font-weight-bold" (click)="addCustomTransaction()"> Submit Entry </button>
+      </div>
+    </form>
+  </div>
+
+    <div class="table-responsive rounded shadow-sm">
+      <h5 class="fw-bold text-secondary mb-3"><i class="bi bi-sort-down"></i> Customer Details </h5>
+      <table class="table table-hover align-middle bg-white mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Customer Name</th>
+            <th>Address</th>
+            <th>GST Number</th>
+            <th>PAN Number</th>
+            <th>Phone</th>
+            <th class="text-end">Balance Details</th>
+            <th class="text-center">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let c of customers">
+            <td class="font-weight-bold text-primary">
+              <button type="button" class="btn btn-link p-0 text-primary text-decoration-none fw-bold" (click)="viewLedger(c, $event)">
+                {{ c.name }}
+              </button>
+            </td>
+            <td>{{ c.address }}</td>
+            <td>{{ c.gstin }}</td>
+            <td>{{ c.pan }}</td>
+            <td>{{ c.phone }}</td>
+            <td class="text-end font-weight-bold text-danger">
+              ₹{{ c.balance | number:'1.2-2' }}
+            </td>
+            <td class="text-center">
+              <button type="button" class="btn btn-sm btn-outline-secondary me-2" (click)="initEdit(c, $event)">Edit</button>
+              <button type="button" class="btn btn-sm btn-outline-danger" (click)="deleteCustomer(c, $event)">Delete</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+</div>
+
+<!-- CLIENT DEEPLINK TRANSACTION STATEMENT HUB -->
+<div *ngIf="selectedCustomer">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <button class="btn btn-sm btn-secondary" (click)="closeLedger()"><i class="bi bi-arrow-left"></i> Back to Customer</button>
+    <h4 class="fw-bold text-primary m-0">Profile: {{selectedCustomer.name}}</h4>
+    <div class="badge rounded-pill bg-dark py-2 px-3">Total Pending Balance: ₹{{ selectedCustomer.balance | number:'1.2-2' }}</div>
+  </div>
+
+  <div class="card p-3 bg-light border mb-4 shadow-sm">
+    <h6 class="font-weight-bold mb-3 text-secondary">{{ editingTransactionId ? 'Edit Transaction Details' : 'Add Transaction Details' }}</h6>
+    <div class="row g-3 align-items-end">
+      <div class="col-md-2">
+        <label class="form-label small">Transaction Date</label>
+        <input type="date" class="form-control" [(ngModel)]="newTx.date">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small">Payment Type</label>
+        <select class="form-select" [(ngModel)]="newTx.type">
+          <option value="Debit">Debit (Invoice)</option>
+          <option value="Credit">Credit (Payment)</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small">Reference/Payment Note</label>
+        <input type="text" class="form-control" [(ngModel)]="newTx.note" placeholder="Invoice reference or Notes">
+      </div>
+      <div class="col-md-2" *ngIf="newTx.type === 'Debit'">
+        <label class="form-label small">Debit Amount (₹)</label>
+        <input type="number" class="form-control" [(ngModel)]="newTx.debit" min="1">
+      </div>
+      <div class="col-md-2" *ngIf="newTx.type === 'Credit'">
+        <label class="form-label small">Credit Amount (₹)</label>
+        <input type="number" class="form-control" [(ngModel)]="newTx.credit" min="1">
+      </div>
+      <div class="col-md-2">
+        <button type="button" class="btn btn-success w-100 font-weight-bold" (click)="addCustomTransaction()">{{ editingTransactionId ? 'Update' : 'Submit Entry' }}</button>
+      </div>
+      <div class="col-md-2" *ngIf="editingTransactionId">
+        <button type="button" class="btn btn-secondary w-100 font-weight-bold" (click)="cancelEditTransaction()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-responsive rounded shadow-sm border bg-white">
+    <table class="table table-hover mb-0 align-middle">
+      <thead class="table-secondary">
+        <tr>
+          <th>Date</th>
+          <th>Payment Type</th>
+          <th>Reference/Payment Note</th>
+          <th class="text-end">Debit Amount</th>
+          <th class="text-end">Credit Amount</th>
+          <th class="text-center">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let t of currentTransactions">
+          <td>{{ formatDate(t.date) }}</td>
+          <td>
+            <span class="badge" [ngClass]="{'bg-info': t.type === 'Debit', 'bg-warning text-dark': t.type === 'Credit'}">
+              {{ t.type }}
+            </span>
+          </td>
+          <td><strong>{{ t.referenceNote }}</strong></td>
+          <td class="text-end text-primary">{{ t.debitAmount > 0 ? '₹' + (t.debitAmount | number:'1.2-2') : '-' }}</td>
+          <td class="text-end text-dark">{{ t.creditAmount > 0 ? '₹' + (t.creditAmount | number:'1.2-2') : '-' }}</td>
+          <td class="text-center">
+            <button type="button" class="btn btn-sm btn-outline-primary me-2" (click)="editTransaction(t)">Edit</button>
+            <button type="button" class="btn btn-sm btn-link text-danger" (click)="deleteTransaction(t.id)">Delete</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

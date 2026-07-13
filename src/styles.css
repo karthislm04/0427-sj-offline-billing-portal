@@ -1,0 +1,219 @@
+@import "bootstrap/dist/css/bootstrap.min.css";
+@import "bootstrap-icons/font/bootstrap-icons.css";
+
+:root {
+  --primary-color: #2563eb;
+  --secondary-color: #f8fbff;
+  --text-dark: #0f172a;
+  --text-light: #64748b;
+  --border-color: #dce8ff;
+  --shadow-sm: 0 10px 30px rgba(15, 23, 42, 0.05);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  color: var(--text-dark);
+  background: linear-gradient(180deg, #f5f9ff 0%, #eef4ff 100%);
+  margin: 0;
+  padding: 0;
+}
+
+input,
+select,
+textarea,
+button {
+  font: inherit;
+  pointer-events: auto !important;
+  user-select: text !important;
+  -webkit-user-select: text !important;
+}
+
+body,
+.page-shell,
+.content-frame,
+.card-container,
+.table-responsive,
+.table-custom,
+.table-custom th,
+.table-custom td {
+  pointer-events: auto !important;
+}
+
+input,
+select,
+textarea {
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 0.6rem 0.8rem;
+  background: #fff;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  outline: none;
+}
+
+button {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+button:hover {
+  transform: translateY(-1px);
+}
+
+.non-printable {
+  display: block;
+}
+
+#legalPrintFormMatrix {
+  width: 210mm;
+  max-width: 210mm;
+}
+
+.print-container-a4 {
+  width: 210mm;
+  max-width: 210mm;
+  margin: 0 auto;
+}
+
+#legalPrintFormMatrix table {
+  border-collapse: collapse !important;
+  width: 100% !important;
+}
+
+#legalPrintFormMatrix th,
+#legalPrintFormMatrix td {
+  border: 1px solid #dee2e6 !important;
+}
+
+#legalPrintFormMatrix .table-bordered th,
+#legalPrintFormMatrix .table-bordered td {
+  border: 1px solid #dee2e6 !important;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff;
+    color: #000000;
+    margin: 0;
+    padding: 0;
+  }
+
+  .print-container-a4 {
+    width: 210mm !important;
+    max-width: 210mm !important;
+    margin: 0 auto !important;
+    box-shadow: none !important;
+  }
+
+  #legalPrintFormMatrix {
+    width: 210mm !important;
+    max-width: 210mm !important;
+    margin: 0 auto !important;
+  }
+
+  .non-printable {
+    display: none !important;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  #legalPrintFormMatrix,
+  #legalPrintFormMatrix * {
+    visibility: visible !important;
+  }
+
+  #legalPrintFormMatrix {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 210mm !important;
+    max-width: 210mm !important;
+    margin: 0 !important;
+    padding: 8mm 9mm !important;
+    background: #ffffff !important;
+    color: #212529 !important;
+  }
+
+  #legalPrintFormMatrix .row {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    width: 100% !important;
+    margin: 0 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    gap: 0.2rem !important;
+  }
+
+  #legalPrintFormMatrix [class*="col-"] {
+    position: relative !important;
+    min-width: 0 !important;
+    padding-left: 0.35rem !important;
+    padding-right: 0.35rem !important;
+    flex: 0 0 auto !important;
+    max-width: 100% !important;
+  }
+
+  #legalPrintFormMatrix .col-md-6 {
+    flex: 0 0 50% !important;
+    max-width: 50% !important;
+  }
+
+  #legalPrintFormMatrix .col-md-4,
+  #legalPrintFormMatrix .col-4 {
+    flex: 0 0 33.3333% !important;
+    max-width: 33.3333% !important;
+  }
+
+  #legalPrintFormMatrix .col-md-8,
+  #legalPrintFormMatrix .col-8 {
+    flex: 0 0 66.6667% !important;
+    max-width: 66.6667% !important;
+  }
+
+  #legalPrintFormMatrix .col-5 {
+    flex: 0 0 41.6667% !important;
+    max-width: 41.6667% !important;
+  }
+
+  #legalPrintFormMatrix .col-7 {
+    flex: 0 0 58.3333% !important;
+    max-width: 58.3333% !important;
+  }
+
+  .page-shell {
+    padding: 0 !important;
+  }
+
+  .card-container,
+  .hero-panel,
+  .nav-actions,
+  .app-topbar {
+    box-shadow: none !important;
+  }
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: var(--text-dark);
+}
+
+.summary-card {
+  min-width: 220px;
+  max-width: 260px;
+}

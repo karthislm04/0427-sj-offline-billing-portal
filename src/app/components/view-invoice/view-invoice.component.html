@@ -1,0 +1,164 @@
+﻿<div class="d-flex flex-column flex-md-row justify-content-between align-items-start gap-3 mb-4 non-printable">
+  <div class="d-flex align-items-center gap-3">
+    <button class="btn btn-sm btn-secondary" routerLink="/invoices"><i class="bi bi-arrow-left"></i> Invoice Log</button>
+    <span class="badge bg-primary text-white py-2 px-3">{{dataset?.invoice?.invoice_no || 'No invoice selected'}}</span>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-secondary btn-sm" [routerLink]="['/invoices/create']" [queryParams]="{ editNo: dataset?.invoice?.invoice_no }"><i class="bi bi-pencil-square"></i> Edit Invoice</a>
+    <button class="btn btn-outline-primary btn-sm" (click)="downloadInvoicePdf()"><i class="bi bi-file-earmark-arrow-down"></i> Download PDF</button>
+  </div>
+</div>
+<div *ngIf="!dataset" class="p-5 text-center text-muted">
+  <div class="fw-bold mb-2">Loading invoice details...</div>
+  <div>Please wait while the invoice is fetched.</div>
+</div>
+<div *ngIf="dataset" id="legalPrintFormMatrix" class="invoice-shell compact-layout">
+  <div class="invoice-content">
+    <div class="invoice-header">
+      <div class="invoice-brand">
+        <div class="invoice-logo">
+          <img src="assets/logo.png" alt="Company logo">
+        </div>
+        <div>
+          <div class="invoice-title">S J SUPER BAG'S</div>
+          <div class="invoice-subtitle">MANUFACTURERS OF BAGS & POLYMERS</div>
+          <div class="invoice-subtitle">1/653/C/1 Opp Tamilnadu Housing Board, Maniyanoor Mainroad,</div>
+          <div class="invoice-subtitle">Amani Kondalampatty, Salem-636033</div>
+          <div class="invoice-subtitle">GSTIN: 33BAPPJ8416H1ZJ</div>
+          <div class="invoice-subtitle">Phone: 96555-55499 || Email: ajagathis12&#64;gmail.com</div>
+        </div>
+      </div>
+      <div class="invoice-badge-card">
+        <div class="invoice-badge">TAX INVOICE</div>
+        <div class="invoice-meta-row"><span>Phone:</span><strong>{{company.phone}}</strong></div>
+        <div class="invoice-meta-row"><span>Date:</span><strong>{{dataset?.invoice?.date | date:'dd-MM-yyyy'}}</strong></div>
+      </div>
+    </div>
+
+    <div class="invoice-info-grid">
+      <div class="invoice-section-card">
+        <div class="invoice-section-title">Bill To</div>
+        <div class="invoice-row"><span>Name:</span><strong>{{customerName}}</strong></div>
+        <div class="invoice-row"><span>Address:</span><strong>{{dataset?.invoice?.customer_address || 'N/A'}}</strong></div>
+        <div class="invoice-row"><span>Phone:</span><strong>{{dataset?.invoice?.customer_phone || 'N/A'}}</strong></div>
+        <div class="invoice-row"><span>GSTIN:</span><strong>{{dataset?.invoice?.customer_gstin || dataset?.invoice?.gstin || 'N/A'}}</strong></div>
+        <div class="invoice-row"><span>PAN:</span><strong>{{dataset?.invoice?.customer_pan || 'N/A'}}</strong></div>
+      </div>
+      <div class="invoice-section-card">
+        <div class="invoice-section-title">Invoice Details</div>
+        <div class="invoice-row"><span>Invoice No.:</span><strong>{{dataset?.invoice?.invoice_no}}</strong></div>
+        <div class="invoice-row"><span>Date:</span><strong>{{dataset?.invoice?.date | date:'dd-MM-yyyy'}}</strong></div>
+        <div class="invoice-row"><span>E-Way Bill:</span><strong>{{dataset?.invoice?.eway_bill || 'N/A'}}</strong></div>
+        <div class="invoice-row"><span>Transport Mode:</span><strong>{{dataset?.invoice?.transport_mode || 'N/A'}}</strong></div>
+        <div class="invoice-row"><span>Vehicle No:</span><strong>{{dataset?.invoice?.vehicle_no || 'N/A'}}</strong></div>
+        <div class="invoice-row"><span>Driver:</span><strong>{{dataset?.invoice?.driver_name || 'N/A'}}</strong></div>
+      </div>
+    </div>
+
+    <div class="invoice-ship-card">
+      <div class="invoice-section-title">Ship To</div>
+      <div class="invoice-row"><span>Address:</span><strong>{{shipToAddress}}</strong></div>
+      <div class="invoice-row"><span>Phone:</span><strong>{{shipToPhone}}</strong></div>
+    </div>
+
+    <div class="invoice-table-wrap">
+      <table class="invoice-table">
+        <thead>
+          <tr>
+            <th class="text-center">S.No</th>
+            <th class="text-start">Particulars</th>
+            <th class="text-center">HSN</th>
+            <th class="text-center">Size</th>
+            <th class="text-center">Colour</th>
+            <th class="text-center">Qty</th>
+            <th class="text-center">Unit</th>
+            <th class="text-end">Rate</th>
+            <th class="text-center">GST</th>
+            <th class="text-end">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of itemRows; let i = index">
+            <td class="text-center">{{i + 1}}</td>
+            <td class="text-start">{{item.particulars}}</td>
+            <td class="text-center">{{item.hsn_code || '-'}}</td>
+            <td class="text-center">{{item.size}}</td>
+            <td class="text-center">{{item.colour}}</td>
+            <td class="text-center">{{item.quantity}}</td>
+            <td class="text-center">{{item.unit || 'Bags'}}</td>
+            <td class="text-end">{{(item.price_unit || 0) | number:'1.2-2'}}</td>
+            <td class="text-center">{{item.gst_amount ? (item.gst_amount | number:'1.2-2') : '0.00'}} ({{item.gst_percent !== null && item.gst_percent !== undefined ? (item.gst_percent | number:'1.0-0') : '18'}}%)</td>
+            <td class="text-end">{{getItemAmount(item) | number:'1.2-2'}}</td>
+          </tr>
+          <tr *ngFor="let _ of getFillerRows(); let j = index" class="filler-row">
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr class="table-summary-row">
+            <th colspan="5" class="text-end">Total Qty</th>
+            <th class="text-end">{{totalQty}}</th>
+            <th colspan="2"></th>
+            <th class="text-end">Total Amount</th>
+            <th class="text-end">{{subtotalValue | number:'1.2-2'}}</th>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <div class="invoice-summary-grid">
+      <div class="invoice-amount-card">
+        <div class="invoice-section-title">Amount in Words</div>
+        <div class="invoice-amount-words">{{getAmountInWords()}} Only</div>
+      </div>
+      <div class="invoice-summary-card">
+        <div class="invoice-summary-row"><span>Subtotal</span><strong>{{subtotalValue | number:'1.2-2'}}</strong></div>
+        <div class="invoice-summary-row" *ngIf="singleGstPercent !== null && (singleGstPercent === 18 || singleGstPercent === 9)">
+          <span>CGST ({{singleGstPercent / 2}}%)</span><strong>{{cgstAmount | number:'1.2-2'}}</strong>
+        </div>
+        <div class="invoice-summary-row" *ngIf="singleGstPercent !== null && (singleGstPercent === 18 || singleGstPercent === 9)">
+          <span>SGST ({{singleGstPercent / 2}}%)</span><strong>{{sgstAmount | number:'1.2-2'}}</strong>
+        </div>
+        <div class="invoice-summary-row" *ngIf="singleGstPercent === null">
+          <span>GST Amount</span><strong>{{gstAmountValue | number:'1.2-2'}}</strong>
+        </div>
+        <div class="invoice-summary-row"><span>Round Off</span><strong>{{(dataset?.invoice?.round_off || 0) | number:'1.2-2'}}</strong></div>
+        <div class="invoice-summary-divider"></div>
+        <div class="invoice-summary-row fw-bold"><span>Total Payable</span><strong>{{totalValue | number:'1.2-2'}}</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="invoice-footer">
+    <div class="invoice-footer-grid">
+      <div class="invoice-bank-card">
+        <div class="invoice-section-title">Bank Details</div>
+        <div class="invoice-bank-line">Beneficiary: S J SUPER BAG'S</div>
+        <div class="invoice-bank-line">Account No: 1785 1350 0000 0451</div>
+        <div class="invoice-bank-line">Bank: KARUR VYSYA BANK</div>
+        <div class="invoice-bank-line">IFSC: KVBL0001785</div>
+      </div>
+      <div class="invoice-signature-card">
+        <div class="invoice-signature-caption">For S J SUPER BAG'S</div>
+        <div class="invoice-signature-space"></div>
+        <div class="invoice-signature-name">Authorised Signatory</div>
+      </div>
+    </div>
+    <div class="invoice-thanks">Thank you for your business !!</div>
+  </div>
+
+  <div *ngIf="stateModifierActive" class="p-3 bg-light border border-warning rounded mt-2 text-end non-printable">
+    <span class="text-muted small fw-bold me-3 text-uppercase"><i class="bi bi-exclamation-triangle-fill"></i> Edit mode active</span>
+    <button class="btn btn-sm btn-danger me-2" (click)="cancelStateMutation()"><i class="bi bi-x-circle"></i> Cancel Changes</button>
+    <button class="btn btn-sm btn-success px-4 fw-bold" (click)="commitStateMutationUpdates()"><i class="bi bi-save2-fill"></i> Save Updates</button>
+  </div>
+</div>
